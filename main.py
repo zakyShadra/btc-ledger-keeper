@@ -41,7 +41,8 @@ def decide(line):
         name = candle["asset"]
         t = candle["t"]
         close = int(candle["close"])
-        if not isinstance(name, str) or type(t) is not int or close <= 0:
+        open_price = int(candle["open"])
+        if not isinstance(name, str) or type(t) is not int or close <= 0 or open_price <= 0:
             return HOLD
     except Exception:
         return HOLD
@@ -56,6 +57,9 @@ def decide(line):
         if t == decided_t + STEP_MS:
             state.held = side == "buy"
             traded = True
+            if side == "buy":
+                state.entry = float(open_price)
+                state.peak = float(open_price)
         state.pending = None
 
     price = float(close)
